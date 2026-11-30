@@ -13,20 +13,25 @@ The demo target is **Robinhood Chain Testnet (46630)**. The deployed V1 history 
 
 ## Audit preparation and test evidence
 
-Scope: the IRL v2 direct-launch Hookathon checkout and its Robinhood Chain Testnet deployment. On November 27, `forge test -j 1 --offline --match-contract CommunityLotteryTest -vv` returned **5 passed, 0 failed, 0 skipped**. The integration fixture runs the hook through a v4 PoolManager and checks ownership and balances before and after each action. [Test source](../test/CommunityLottery.t.sol)
+The evidence covers the IRL v2 direct-launch Hookathon checkout and its Robinhood Chain Testnet deployment. The November 30 Foundry run returned **6 passed, 0 failed, 0 skipped**. The integration fixture runs the hook through a v4 PoolManager and checks ownership and balances before and after each action. [Test source](../test/CommunityLottery.t.sol)
 
 | Behavior | Applied and passed in Foundry | Confirmed on Robinhood Chain Testnet |
 | --- | --- | --- |
 | Trader attribution and fee allocation | A 0.25 WETH swap gives the trader two NFTs, gives the router zero, funds both lottery pots and checks the direct protocol and buyback shares. | A 0.10 WETH swap with empty hook data gave ticket #1 to the wallet and zero to the router. Daily and weekly pots each received 0.000625 ETH. |
 | Cumulative volume threshold | Swaps of 0.06 and 0.04 WETH give zero tickets after the first swap and one after reaching the threshold. | The single swap hit the threshold. The two-swap sequence was checked locally. |
 | Daily draw | A deterministic callback selects ticket #3. The prize reaches its owner and the weekly pot stays funded. | Live OpenVRF request #2 selected the only eligible ticket, #1, and paid its owner 0.000625 test ETH. |
+| Weekly draw | A deterministic callback selects the second ticket from the closed week. The owner receives 0.00125 ETH. The new week's pot and the current daily pot stay funded. | Live OpenVRF request #3 selected ticket #1 and paid the wallet 0.000625 test ETH. |
 | Staking ticket | The minimum stake earns one ticket. Repeating the claim in the same period earns none. A new four-day period allows a new ticket. | A 1 million IRL stake produced ticket #2 and activated the 24-hour unstake lock on that deposit. |
 | Hourly rewards and staking yield | Checks two traders' actual ETH receipts, the staker's yield claim and the protocol share from buyback. | Hourly upkeep paid one trader 0.000875 test ETH. The staker claimed 0.000375 test ETH. |
 | Launch liquidity | The separate deployment simulation asserted all eleven positions and supply custody. | The seed transaction confirmed one permanent 80% position and ten conditional 2% positions. |
 
-The transaction receipts, NFT owners and on-chain amounts are linked under [live direct-launch evidence](#live-direct-launch-evidence). The live draw had one eligible ticket, so the three-ticket selection case is evidenced by Foundry. The five scenarios are integration tests; they establish the results of the listed cases. The earlier 36.08% line coverage estimate predates the latest run and was not remeasured.
+The transaction receipts, NFT owners and on-chain amounts are linked under [live direct-launch evidence](#live-direct-launch-evidence). The daily testnet draw had one eligible ticket. The Foundry tests cover selection from multiple tickets. The November 30 coverage command below estimated 35.26% line coverage across the six project contracts and 49.37% on the hook. Foundry reported approximate source mappings in minimum via-IR mode.
 
-**Open for audit:** review ticket claim authorization and pool isolation on the scoped revision. Add coverage for smart wallets and relayed swaps, the weekly payout and failed-payout recovery, and run accounting properties across swap directions, amounts and periods. Use fuzz tests for thresholds and rounding, and stateful invariants for fee conservation and staking solvency. The public vault deposit is outside the tested launch scope. Before handing the code to an auditor, pin the release commit and dependencies and attach the command output, chain ID, contract addresses and transaction receipts.
+```sh
+forge coverage -j 1 --offline --ir-minimum --match-contract CommunityLotteryTest --no-match-coverage '^(lib|test|script)/' --report summary
+```
+
+**Open for audit:** review ticket claim authorization and pool isolation on the scoped revision. Add coverage for smart wallets, relayed swaps and failed-payout recovery. Run accounting properties across swap directions, amounts and periods. Use fuzz tests for thresholds and rounding, and stateful invariants for fee conservation and staking solvency. The public vault deposit is outside the tested launch scope. Before handing the code to an auditor, pin the release commit and dependencies and attach the command output, chain ID, contract addresses and transaction receipts.
 
 ## Robinhood testnet readiness
 
@@ -47,9 +52,13 @@ The V1 WETH and OpenVRF addresses have no code on chain 46630. The direct-launch
 
 [The Robinhood Testnet page](https://irlprotocol.xyz/hookathon/) reads the pots at one chain block and links to the direct-launch contracts and transactions. [The liquidity seed](https://explorer.testnet.chain.robinhood.com/tx/0x6315ac16dc9ab00a929495e0bba75ac43bff72b5e80bd1fbbdaefd2b36e6ea46) created eleven vault-owned positions: one permanent position containing 80% of the supply and ten conditional positions containing 2% each. The developer wallet held none of the new IRL supply after seeding; it later acquired IRL through the documented test swap.
 
+The demo's vault section lists the ten launch milestones from $40,000 to $5 million and their exact pool ticks. For this pool, a tier becomes withdrawable when the price reaches its upper tick and the position is fully in WETH. The USD labels are fixed launch references. The page uses the pool tick and each tier's withdrawal flag at the same block as the pot reads.
+
 [The 0.10 WETH swap](https://explorer.testnet.chain.robinhood.com/tx/0x16febc683716c2bce316530ce9c748c56baed054350575435bd269de1fe5485f) used empty hook data and delivered 11,549,072.709493075939369498 IRL plus [ticket #1](https://explorer.testnet.chain.robinhood.com/token/0x76D0dAfeFaf08C2957ac8CD1f520A6EdF791bEA7/instance/1) to the trader's wallet. The test router received zero tickets. The 0.004 ETH hook fee credited 0.000625 ETH to each lottery pot, 0.0004375 ETH to trader cashback, 0.0004375 ETH to the top-ten pot, 0.000375 ETH to staking, 0.0013 ETH to the protocol pot and 0.0002 ETH to buyback. These are the swap-time allocations. The completed payouts are evidenced separately below.
 
 On 27 November, the hook [requested daily randomness](https://explorer.testnet.chain.robinhood.com/tx/0x5fd2222c2a21e2411df50ffe61596ee814db74bcabfdddebecde1f51fd025c39) for the previous UTC day, whose eligible range contained only ticket #1. OpenVRF round 22759618 [fulfilled the request](https://explorer.testnet.chain.robinhood.com/tx/0x43b2a2c257099973fd095692a1c290ccb9e95a32e26a4d94a9683ec237567a71). The winner event names ticket #1 and its owner with a 0.000625 test ETH prize. The hook's native balance decreased by exactly 0.000625 ETH in the fulfillment block, and the winner's unclaimed balance remained zero.
+
+On 30 November, the hook [requested weekly randomness](https://explorer.testnet.chain.robinhood.com/tx/0xd2605bc33e00628b8ad04a0b3a4abc6e1608177483ebe707bed57a3aa302036e) for closed week 2969. OpenVRF request #3 used drand round 22837055. The [fulfillment at block 159423382](https://explorer.testnet.chain.robinhood.com/tx/0xbfbbbb46e9d2957001762f925a0f008c6a9ca1197b98ed1439b61deda5de5d51) selected ticket #1 and paid 0.000625 test ETH to its owner. The hook's ETH balance fell from 0.0019256 ETH to 0.0013006 ETH, and the winner's unclaimed balance remained zero.
 
 The hook then [processed the swap hour](https://explorer.testnet.chain.robinhood.com/tx/0x73b8dd01fca8b42f4ded69f3ba2cdaa86d90b61a0b684c485a48216086f69116), allocating 0.0004375 ETH to the top trader and executing the reserved buyback. A separate [payout transaction](https://explorer.testnet.chain.robinhood.com/tx/0x89e340e1def99457befab671e0f1e14062d2cea01cf8db3bb2031322a053acc5) sent 0.000875 ETH to that trader: 0.0004375 cashback plus 0.0004375 top-ten reward. The queue finished at 1/1 and the hook's native balance fell by exactly 0.000875 ETH in the payout block.
 

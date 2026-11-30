@@ -39,12 +39,20 @@ th:nth-child(2),td:nth-child(2) {text-align:right;white-space:nowrap}
 .fee-branch dl {margin:0;font-size:.76rem}
 .fee-branch dl div {display:flex;justify-content:space-between;gap:.35rem;padding:.22rem 0}
 .fee-branch dd {margin:0;white-space:nowrap;color:#f6d697;font-variant-numeric:tabular-nums}
+.vault-path {display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin:1rem 0;color:#f6d697;font-weight:600;font-size:.92rem}
+.vault-status {color:#ceded7}
+.vault-status[data-state="Withdrawable"] {color:#f6d697;font-weight:600}
+#vault-tiers {width:100%;margin-top:.8rem}
+#vault-tiers th:nth-child(2) {white-space:normal}
+#vault-tiers td:last-child,#vault-tiers th:last-child {text-align:right}
 @media (max-width:34rem) {
   .swap-lane {grid-template-columns:1fr;gap:.35rem}
   .swap-lane ol {gap:.7rem}
   .swap-lane li {font-size:.72rem;padding:.3rem .18rem;overflow-wrap:anywhere}
   .swap-lane li:not(:last-child)::after {right:-.64rem}
   .fee-branches {grid-template-columns:1fr}
+  #vault-tiers {font-size:.77rem}
+  #vault-tiers th,#vault-tiers td {padding:.4rem .26rem}
 }
 </style>
 <header><img src="irl.jpg" alt=""><b>Internet Robinhood Lottery</b> · Robinhood Chain Testnet</header>
@@ -114,14 +122,33 @@ th:nth-child(2),td:nth-child(2) {text-align:right;white-space:nowrap}
 <h2 class="section-title">First completed daily draw</h2>
 <p>After the UTC day ended, OpenVRF selected ticket #1. Its owner received the full 0.000625 test ETH prize. The request and the fulfilled callback are separate transactions. Today's live daily pool above can be empty even though yesterday's draw was paid.</p>
 <p><a id="draw-request-link">Randomness request</a> · <a id="draw-payment-link">Winning ticket and prize payment</a></p>
+<h2 class="section-title">First completed weekly draw</h2>
+<p>After the week closed on November 30, OpenVRF selected ticket #1. The hook paid its owner 0.000625 test ETH from the closed week's prize pool.</p>
+<p><a id="weekly-request-link">Weekly randomness request</a> · <a id="weekly-payment-link">Weekly prize payment</a></p>
 <h2 class="section-title">Hourly trader payout</h2>
 <p>The hook processed the swap's hour, then paid 0.000875 test ETH to the trader: 0.0004375 cashback and 0.0004375 as the top trader. The setup transaction also executed the reserved buyback.</p>
 <p><a id="hourly-setup-link">Hour processing and buyback</a> · <a id="hourly-payment-link">Trader payout</a></p>
 <h2 class="section-title">Staking: a second way to earn tickets</h2>
 <p>The test wallet staked 1,000,000 IRL and claimed ticket #2 through the hook. It also claimed 0.000375 test ETH in yield that the earlier swap had sent to the staking contract. Claiming the ticket immediately applied the contract's 24-hour unstake lock to this test deposit.</p>
 <p><a id="staking-deposit-link">Staking deposit</a> · <a id="staking-ticket-claim-link">Ticket claim</a> · <a id="staking-ticket-link">Ticket #2</a> · <a id="staking-yield-link">ETH yield claim</a></p>
-<h2 class="section-title">How the pool launched</h2><p>All one billion IRL were minted directly to the vault for the launch allocation. It owns one permanent position (80%) and ten conditional positions (2% each). The tokens are held by Uniswap v4 PoolManager.</p><p><a id="vault-link">Liquidity vault</a> · <a id="launch-link">Pool setup and liquidity receipt</a> · <a id="router-link">Testnet swap router</a></p>
+<h2 class="section-title" id="vault-flow">How the developer liquidity vault works</h2>
+<section aria-label="Launch liquidity allocation">
+<article><h3>80% locked permanently</h3><p>One position holds the permanent launch allocation.</p></article>
+<article><h3>20% in ten price tiers</h3><p>Each tier started with 20 million IRL, or 2% of the supply.</p></article>
+</section>
+<div class="vault-path" aria-label="Withdrawal sequence"><span>IRL price rises</span><span aria-hidden="true">→</span><span>Price crosses the full tier range</span><span aria-hidden="true">→</span><span>Tier is all WETH and can be withdrawn</span></div>
+<p>The developer can withdraw the proceeds of a tier only once its position is fully in WETH. This prevents withdrawing IRL from the launch vault to sell it. Each tier has its own price range.</p>
+<details>
+<summary>How Uniswap ticks set the withdrawal threshold</summary>
+<p>A tick is a point on the pool's price scale. With concentrated liquidity, each position is active only between two ticks. The IRL/WETH pool lets positions start and end at multiples of 60 ticks.</p>
+<p>Tier 1 uses the range from −179,340 to −179,280. Below the range its liquidity is in IRL. As buyers move the price through the range, the position exchanges IRL for WETH. At −179,280 or above, its liquidity is all WETH and the vault can release it.</p>
+<p><a href="https://developers.uniswap.org/docs/get-started/concepts/liquidity-providers/concentrated-liquidity">Uniswap guide to concentrated liquidity</a></p>
+</details>
+<p>We set the pool's starting price to target a $20,000 fully diluted valuation at launch. The vault positions sit on that same price scale. Dollar milestones use the launch ETH price as a reference. The contract checks the pool price in WETH at the on-chain tick shown below.</p>
+<p id="vault-read-status" role="status">Loading tier status…</p>
+<table id="vault-tiers" hidden><thead><tr><th scope="col">Tier</th><th scope="col">Target (launch USD)</th><th scope="col">Unlock tick</th><th scope="col">Status</th></tr></thead><tbody></tbody></table>
+<p><a id="vault-link">Liquidity vault</a> · <a id="launch-link">Pool setup and liquidity receipt</a> · <a id="router-link">Testnet swap router</a></p>
 <nav aria-label="Testnet contracts"><a id="hook-link">Hook</a><a id="token-link">$IRL token</a><a id="vrf-link">OpenVRF</a><a id="staking-link">Staking contract</a></nav>
 </div></main>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=8"></script>
 </html>

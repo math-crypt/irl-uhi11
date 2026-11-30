@@ -124,6 +124,32 @@ contract CommunityLotteryTest is Test {
         vm.stopPrank();
     }
 
+    function testWeeklyDrawPaysWinningTicketOwnerAndPreservesNewWeek() public {
+        buy(ALICE, 0.1 ether);
+        buy(BOB, 0.1 ether);
+        uint256 week = (block.timestamp + 3 days) / 7 days;
+        uint256 prize = hook.weeklyPotByWeek(week);
+        assertEq(prize, 0.00125 ether);
+        uint256 beforeBob = BOB.balance;
+
+        vm.warp((week + 1) * 7 days - 3 days);
+        buy(ALICE, 0.1 ether);
+        uint256 nextPot = hook.sundayMegaPot();
+        uint256 daily = hook.dailyLotteryPot();
+        assertGt(nextPot, 0);
+        hook.performUpkeep(abi.encode(uint8(4), week + 1));
+        assertEq(hook.weeklyPotByWeek(week), 0);
+
+        uint256 requestId = oracle.lastRequest();
+        assertEq(requestId, 1);
+        vm.prank(address(oracle));
+        hook.rawFulfillRandomness(requestId, 1); // Old week's IDs are 1 and 2.
+        assertEq(tickets.ownerOf(2), BOB);
+        assertEq(BOB.balance - beforeBob, prize);
+        assertEq(hook.sundayMegaPot(), nextPot);
+        assertEq(hook.dailyLotteryPot(), daily);
+    }
+
     function testStakerCanClaimOneNFTPerFourDayEpochAtMinimumStake() public {
         stakeForLottery();
         vm.startPrank(STAKER);

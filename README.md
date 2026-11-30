@@ -49,6 +49,8 @@ November 26 — isolated the selected sources, prepared a testnet-only lottery v
 
 November 27 — the first direct-launch daily draw requested and received OpenVRF randomness. Ticket #1 won 0.000625 test ETH, paid to its owner. Hourly upkeep then paid the same trader 0.000875 test ETH in cashback plus top-ten rewards. The test wallet staked 1 million IRL, claimed ticket #2 through the hook and withdrew 0.000375 test ETH in staking yield. A public liquidity vault remains proposed work.
 
+November 30 — the first weekly draw paid 0.000625 test ETH to the owner of ticket #1. Added a local regression for weekly payout and period isolation. [Weekly draw receipt](https://explorer.testnet.chain.robinhood.com/tx/0xbfbbbb46e9d2957001762f925a0f008c6a9ca1197b98ed1439b61deda5de5d51)
+
 ## Build and evaluate
 
 After cloning this repository, run `git submodule update --init --recursive` to fetch the pinned dependencies. Foundry settings target Solidity 0.8.26, Cancun and via IR. Run the basic lottery suite from the repository root:
@@ -57,17 +59,18 @@ After cloning this repository, run `git submodule update --init --recursive` to 
 forge test -j 1 --match-contract CommunityLotteryTest -vv
 ```
 
-On November 27, 2026, all five scenarios passed with solc 0.8.26 on a local Foundry EVM using the pinned libraries. The fixture uses a v4 PoolManager, a funded IRL/WETH pool, the regular fee schedule and empty hook data.
+On November 30, 2026, all six scenarios passed with solc 0.8.26 on a local Foundry EVM using the pinned libraries. The fixture uses a v4 PoolManager, a funded IRL/WETH pool, the regular fee schedule and empty hook data.
 
 | Scenario | Observed result |
 | --- | --- |
 | One wallet spends 0.25 WETH | It receives IRL and owns both tickets. The router owns zero tickets. Each prize pool gains 0.0015625 ETH. |
 | One wallet spends 0.06 then 0.04 WETH | It has zero tickets after the first swap and one after reaching 0.10 WETH of volume. |
 | Two wallets earn three tickets and the day ends | A deterministic test oracle selects ticket 3. Its owner receives the daily prize of 0.001875 ETH. The weekly pot is preserved. |
+| Two wallets earn tickets before the week closes, and another swap happens the next week | A deterministic callback pays the closed week's 0.00125 ETH prize to the second ticket owner. The current daily and weekly pots are preserved. |
 | A staker with 1 million IRL claims tickets | The staker receives one NFT, gets no duplicate in the same period, and can claim again in the next four-day period. |
 | Two traders swap 0.40 WETH in total while a wallet stakes | Hourly upkeep pays the traders 0.0035 ETH in total. The staker claims the 0.0015 ETH credited during the swaps. |
 
-An earlier Foundry run estimated 36.08% line coverage across the five project contracts (407/1,128), with approximate source mappings in minimum via-IR mode. Coverage was not measured again for the current direct-launch revision. The local daily draw test uses a deterministic randomness callback. The direct-launch pool has also completed a live OpenVRF draw and payout on Robinhood Chain Testnet.
+Foundry estimated 35.26% line coverage across the six project contracts (397/1,126) and 49.37% for the hook (314/636). The report uses approximate source mappings in minimum via-IR mode. Both local draw tests use a deterministic callback. The direct-launch pool also completed both draws with live OpenVRF responses on Robinhood Chain Testnet.
 
 ## Partner integrations
 
