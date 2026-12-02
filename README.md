@@ -1,6 +1,6 @@
 # Internet Robinhood Lottery ($IRL) | UHI11
 
-IRL is a community lottery and rewards system for a Uniswap v4 pool. The hook turns eligible trading volume and staking into NFT lottery entries. It allocates swap fees to prize pools, hourly trader rewards and claimable ETH yield for stakers.
+IRL redistributes part of the fees from a Uniswap v4 pool to the community. The hook turns eligible trading volume and staking into NFT entries for prize draws. It allocates swap fees to prize pools, hourly trader rewards and claimable ETH yield for stakers.
 
 **Demo network:** Robinhood Chain Testnet (46630). [Preview](https://irlprotocol.xyz/hookathon/) · [Judging guide and testnet readiness](docs/judge-demo.md) · [Audit preparation and test evidence](docs/judge-demo.md#audit-preparation-and-test-evidence)
 

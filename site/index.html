@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IRL Community Lottery · Testnet</title>
+<title>IRL Community Rewards · Testnet</title>
 <style>
 :root {color-scheme:dark;font:18px/1.55 system-ui;color:#f4efe4;background:#081b18}
 body {margin:7vh auto;padding:1rem;max-width:52rem}
@@ -55,9 +55,11 @@ th:nth-child(2),td:nth-child(2) {text-align:right;white-space:nowrap}
   #vault-tiers th,#vault-tiers td {padding:.4rem .26rem}
 }
 </style>
-<header><img src="irl.jpg" alt=""><b>Internet Robinhood Lottery</b> · Robinhood Chain Testnet</header>
-<main><h1>Community lottery</h1><p>Part of each eligible swap funds the lottery. Follow the daily and weekly prize pools here.</p>
-<section aria-label="Lottery pools"><article><h2>Daily prize pool</h2><output id="daily">—</output></article>
+<header><img src="irl.jpg" alt=""><b>IRL</b> · Robinhood Chain Testnet</header>
+<main><h1>Community Rewards</h1>
+<p>IRL brings the Robin Hood idea to trading. Larger swaps contribute more in fees, and the Uniswap v4 hook puts part of those fees back into the community through cashback, staking rewards, and daily and weekly prize draws.</p>
+<p>Eligible trades and staking can earn tickets. OpenVRF provides the randomness used to pick the winner. The balances and payments shown here are in test ETH.</p>
+<section aria-label="Community prize pools"><article><h2>Daily prize pool</h2><output id="daily">—</output></article>
 <article><h2>Weekly prize pool</h2><output id="weekly">—</output></article></section>
 <section class="swap-flow" aria-labelledby="swap-flow-title">
 <h2 id="swap-flow-title">How the Uniswap v4 hook works</h2>
@@ -79,7 +81,7 @@ th:nth-child(2),td:nth-child(2) {text-align:right;white-space:nowrap}
 <div class="fee-source"><strong>4% swap fee in WETH → collected as ETH</strong></div>
 <p>Standard rates, as a share of swap volume. Launch and referral rules can change the split.</p>
 <div class="fee-branches">
-<div class="fee-branch"><h3>Lottery · 1.25%</h3><dl>
+<div class="fee-branch"><h3>Community prize pools · 1.25%</h3><dl>
 <div><dt>Daily prize pool</dt><dd>0.625%</dd></div>
 <div><dt>Weekly prize pool</dt><dd>0.625%</dd></div>
 </dl></div>
@@ -93,7 +95,7 @@ th:nth-child(2),td:nth-child(2) {text-align:right;white-space:nowrap}
 <div><dt>Buyback reserve</dt><dd>0.20%</dd></div>
 </dl></div>
 </div>
-<p>The hook funds these pools and rewards without selling IRL. Eligible trading volume can also earn the trader a lottery NFT.</p>
+<p>The hook funds these pools and rewards without selling IRL. Eligible trading volume can also earn the trader an NFT ticket for the prize draws.</p>
 </div>
 </section>
 <h2 class="section-title">Where the hook sends fees</h2>
@@ -132,6 +134,7 @@ th:nth-child(2),td:nth-child(2) {text-align:right;white-space:nowrap}
 <p>The test wallet staked 1,000,000 IRL and claimed ticket #2 through the hook. It also claimed 0.000375 test ETH in yield that the earlier swap had sent to the staking contract. Claiming the ticket immediately applied the contract's 24-hour unstake lock to this test deposit.</p>
 <p><a id="staking-deposit-link">Staking deposit</a> · <a id="staking-ticket-claim-link">Ticket claim</a> · <a id="staking-ticket-link">Ticket #2</a> · <a id="staking-yield-link">ETH yield claim</a></p>
 <h2 class="section-title" id="vault-flow">How the developer liquidity vault works</h2>
+<p>The vault holds the launch positions in the same Uniswap v4 pool. The hook can detect a tier ready for withdrawal and call the vault during upkeep. The vault checks the current pool price and enforces the withdrawal rule.</p>
 <section aria-label="Launch liquidity allocation">
 <article><h3>80% locked permanently</h3><p>One position holds the permanent launch allocation.</p></article>
 <article><h3>20% in ten price tiers</h3><p>Each tier started with 20 million IRL, or 2% of the supply.</p></article>
