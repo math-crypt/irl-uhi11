@@ -140,7 +140,7 @@ th:nth-child(2),td:nth-child(2) {text-align:right;white-space:nowrap}
 <article><h3>20% in ten price tiers</h3><p>Each tier started with 20 million IRL, or 2% of the supply.</p></article>
 </section>
 <div class="vault-path" aria-label="Withdrawal sequence"><span>IRL price rises</span><span aria-hidden="true">→</span><span>Price crosses the full tier range</span><span aria-hidden="true">→</span><span>Tier is all WETH and can be withdrawn</span></div>
-<p>The developer can withdraw the proceeds of a tier only once its position is fully in WETH. This prevents withdrawing IRL from the launch vault to sell it. Each tier has its own price range.</p>
+<p><strong>Each tier has its own price range. As people buy IRL through that range, the position gradually converts to WETH.</strong> The developer can withdraw the proceeds only once the entire position is in WETH. This prevents withdrawing IRL from the launch vault to sell it.</p>
 <details>
 <summary>How Uniswap ticks set the withdrawal threshold</summary>
 <p>A tick is a point on the pool's price scale. With concentrated liquidity, each position is active only between two ticks. The IRL/WETH pool lets positions start and end at multiples of 60 ticks.</p>
